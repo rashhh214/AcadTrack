@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+<p class="muted">{{ today|date:"l, F j, Y" }}</p>
+<div class="cards">
+  <div class="card">Due this week<b>{{ week }}</b></div>
+  <div class="card{% if missing %} bad{% else %} ok{% endif %}">Missing<b>{{ missing }}</b></div>
+</div>
+{% if remind %}
+  <h2>Due within 3 days</h2>
+  {% include '_table.html' with rows=remind show_subject=True %}
+{% endif %}
+<h2>Your subjects</h2>
+<div class="grid">
+{% for s in subjects %}
+  <a class="item" href="{% url 'subject' s.id %}">
+    <div class="top"><b>{{ s.name }}</b><span class="pct">{{ s.pct }}%</span></div>
+    <span class="sub">{{ s.done }} of {{ s.total }} requirements done</span>
+    <div class="meter"><i style="width:{{ s.pct }}%"></i></div></a>
+{% endfor %}
+</div>
+{% if not subjects %}<div class="empty">No subjects yet. Add your first one below.</div>{% endif %}
+<form method="post" class="row add-box">{% csrf_token %}
+  <input type="text" name="name" placeholder="New subject, e.g. Networking" required><button>Add subject</button>
+</form>
+{% endblock %}

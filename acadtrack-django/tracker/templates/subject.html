@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{% url 'dashboard' %}">&larr; Back to home</a>
+<h1>{{ sub.name }}</h1>
+<h2>Requirements</h2>
+{% if reqs %}
+<div class="table-wrap">
+<table>
+  <tr><th>Requirement</th><th>Due</th><th>Status</th><th>Change status</th><th></th></tr>
+  {% for r in reqs %}
+  <tr class="{{ r.row_class }}">
+    <td>{{ r.title }}{% if r.notes %}<small>{{ r.notes }}</small>{% endif %}</td>
+    <td>{{ r.due_date|date:"M j" }}{% if r.due_note %}<small><b>{{ r.due_note }}</b></small>{% endif %}</td>
+    <td><span class="tag {{ r.state|lower }}">{{ r.state }}</span></td>
+    <td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="status"><input type="hidden" name="rid" value="{{ r.id }}">
+      <select name="status" aria-label="Status for {{ r.title }}" onchange="this.form.submit()">
+        {% for o in statuses %}<option{% if r.status == o %} selected{% endif %}>{{ o }}</option>{% endfor %}
+      </select></form></td>
+    <td class="acts"><a class="btn" href="{% url 'subject' sub.id %}?edit={{ r.id }}#form">Edit</a>
+      <form method="post" onsubmit="return confirm('Delete this requirement?')">{% csrf_token %}<input type="hidden" name="action" value="delete_req"><input type="hidden" name="rid" value="{{ r.id }}"><button class="plain danger">Delete</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<div class="empty">No requirements yet. Add the first one below.</div>{% endif %}
+
+<h2 id="form">{% if edit %}Edit requirement{% else %}Add requirement{% endif %}</h2>
+<form method="post" class="row panel">{% csrf_token %}
+  <input type="hidden" name="action" value="{% if edit %}edit{% else %}add{% endif %}">
+  {% if edit %}<input type="hidden" name="rid" value="{{ edit.id }}">{% endif %}
+  <input type="text" name="title" placeholder="Requirement title" value="{{ edit.title }}" required>
+  <input type="date" name="due" value="{{ edit.due_date|date:'Y-m-d' }}" required>
+  <input type="text" name="notes" maxlength="255" placeholder="Notes (optional)" value="{{ edit.notes }}">
+  <button>{% if edit %}Save changes{% else %}Add requirement{% endif %}</button>
+  {% if edit %}<a class="btn" href="{% url 'subject' sub.id %}">Cancel</a>{% endif %}
+</form>
+
+<div class="danger-zone">
+  <p>Deleting this subject also removes all of its requirements.</p>
+  <form method="post" onsubmit="return confirm('Delete this subject and all its requirements?')">{% csrf_token %}
+    <input type="hidden" name="action" value="delete_subject"><button class="plain danger">Delete subject</button>
+  </form>
+</div>
+{% endblock %}

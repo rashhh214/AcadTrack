@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Focus</h1>
+<p class="muted">What to do next, ranked by how close the deadline is and how likely you are to miss it.</p>
+
+<div class="mstat{% if ml %} on{% endif %}">
+  <div>
+    <b>{% if ml %}Smart mode: learning from your history{% else %}Starter mode: simple rules{% endif %}</b>
+    <small>{% if ml %}Trained on {{ n }} past requirements ({{ n_done }} finished, {{ n_miss }} missed).{% else %}{{ why }}{% endif %}</small>
+  </div>
+  {% if has_sample %}
+  <form method="post" action="{% url 'focus_clear' %}">{% csrf_token %}<button class="plain">Remove sample history</button></form>
+  {% elif not ml %}
+  <form method="post" action="{% url 'focus_sample' %}">{% csrf_token %}<button class="plain">Load sample history</button></form>
+  {% endif %}
+</div>
+
+{% for c in crunches %}
+<div class="crunch">
+  <b>Busy stretch: {{ c.count }} deadlines between {{ c.start|date:"M j" }} and {{ c.end|date:"M j" }}</b>
+  <small>{{ c.titles|join:", " }}. Start the biggest one early so they do not pile up.</small>
+</div>
+{% endfor %}
+
+<h2>Do these next</h2>
+{% if items %}
+<div class="flist">
+{% for it in items %}
+  <div class="fitem lv-{{ it.level }}">
+    <div class="rank">{{ forloop.counter }}</div>
+    <div class="fbody">
+      <div class="ftop">
+        <div>
+          <b>{{ it.r.title }}</b>
+          <small>{{ it.r.subject.name }} &middot; {{ it.when }} ({{ it.r.due_date|date:"D, M j" }})</small>
+        </div>
+        <span class="atag">{{ it.action }}</span>
+      </div>
+      <div class="chips">
+        <span class="chip">Priority <b>{{ it.score }}</b></span>
+        {% if not it.overdue %}<span class="chip">Risk of missing <b>{{ it.risk }}%</b></span>{% endif %}
+      </div>
+      <div class="meter"><i style="width:{{ it.score }}%"></i></div>
+      <ul class="why">{% for t in it.reasons %}<li>{{ t }}</li>{% endfor %}</ul>
+    </div>
+    <form method="post" action="{% url 'mark_done' it.r.id %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'focus' %}">
+      <button class="plain">Mark done</button>
+    </form>
+  </div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty">Nothing to do right now. Add requirements to a subject and they will show up here.</div>
+{% endif %}
+{% endblock %}

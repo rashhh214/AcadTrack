@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Summary</h1><p class="muted">Completed requirements per subject.</p>
+{% for s in subjects %}
+  <div class="sum"><div><span>{{ s.name }}</span><span>{{ s.done }}/{{ s.total }} &middot; {{ s.pct }}%</span></div>
+  <div class="bar-bg"><div class="bar-fill" style="width:{{ s.pct }}%"></div></div></div>
+{% empty %}<div class="empty">No subjects yet.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,97 @@
+<dialog id="auth" class="authdlg" aria-label="Log in or sign up"{% if open %} data-open="1"{% endif %}>
+  <section class="authcard">
+    <button type="button" class="x" data-close aria-label="Close">&times;</button>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="login" class="{% if tab == 'login' %}on{% endif %}" aria-selected="{% if tab == 'login' %}true{% else %}false{% endif %}">Log in</button>
+      <button type="button" role="tab" data-tab="register" class="{% if tab == 'register' %}on{% endif %}" aria-selected="{% if tab == 'register' %}true{% else %}false{% endif %}">Sign up</button>
+    </div>
+
+    <div class="panel-auth" id="panel-login" {% if tab != 'login' %}hidden{% endif %}>
+      <h2>Welcome back</h2>
+      <p class="muted">Log in to see your deadlines.</p>
+      {% if err and tab == 'login' %}<div class="err" role="alert">{{ err }}</div>{% endif %}
+      {% if unverified and tab == 'login' %}
+      <form method="post" action="{% url 'resend' %}" class="resend">{% csrf_token %}
+        <input type="hidden" name="email" value="{{ unverified }}">
+        <button class="plain">Resend verification email</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'login' %}">{% csrf_token %}
+        <div class="field"><label for="li-email">Email</label>
+          <input id="li-email" type="email" name="email" placeholder="name@wmsu.edu.ph" autocomplete="email" required></div>
+        <div class="field"><label for="li-pass">Password</label>
+          <div class="pw"><input id="li-pass" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" aria-label="Show password">Show</button></div></div>
+        <button class="submit">Log in</button>
+      </form>
+    </div>
+
+    <div class="panel-auth" id="panel-register" {% if tab != 'register' %}hidden{% endif %}>
+      <h2>Create your account</h2>
+      <p class="muted">It takes less than a minute.</p>
+      {% if err and tab == 'register' %}<div class="err" role="alert">{{ err }}</div>{% endif %}
+      <form method="post" action="{% url 'register' %}">{% csrf_token %}
+        <div class="field"><label for="su-name">Name</label>
+          <input id="su-name" type="text" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="su-email">Email</label>
+          <input id="su-email" type="email" name="email" placeholder="name@wmsu.edu.ph" autocomplete="email" required></div>
+        <div class="field"><label for="su-pass">Password</label>
+          <div class="pw"><input id="su-pass" type="password" name="password" autocomplete="new-password" required>
+          <button type="button" class="pw-toggle" aria-label="Show password">Show</button></div></div>
+        <button class="submit">Sign up</button>
+      </form>
+    </div>
+
+    <div class="or"><span>or</span></div>
+    <form method="post" action="{% url 'tester' %}">{% csrf_token %}
+      <button class="plain submit">Use tester account</button>
+    </form>
+  </section>
+</dialog>
+
+<script>
+(function () {
+  var dlg = document.getElementById('auth');
+  var tabs = dlg.querySelectorAll('.tabs button');
+  var home = "{% url 'landing' %}";
+
+  function pick(name) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on);
+    });
+    ['login', 'register'].forEach(function (n) {
+      document.getElementById('panel-' + n).hidden = (n !== name);
+    });
+  }
+  function openAuth(name) {
+    pick(name);
+    if (!dlg.open) dlg.showModal();
+    var i = dlg.querySelector('#panel-' + name + ' input:not([type=hidden])');
+    if (i) i.focus();
+  }
+
+  document.querySelectorAll('[data-auth]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); openAuth(a.dataset.auth); });
+  });
+  tabs.forEach(function (t) { t.addEventListener('click', function () { openAuth(t.dataset.tab); }); });
+  dlg.querySelector('[data-close]').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', function () {
+    if (history.replaceState) history.replaceState(null, '', home);
+  });
+
+  dlg.querySelectorAll('.pw-toggle').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.previousElementSibling, hide = i.type === 'text';
+      i.type = hide ? 'password' : 'text';
+      b.textContent = hide ? 'Show' : 'Hide';
+      b.setAttribute('aria-label', hide ? 'Show password' : 'Hide password');
+    });
+  });
+
+  if (dlg.hasAttribute('data-open')) openAuth('{{ tab }}');
+})();
+</script>
