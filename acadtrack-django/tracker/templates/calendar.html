@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Calendar</h1>
+<div class="calnav">
+  <a class="btn" href="?m={{ prev }}">&larr; Previous</a>
+  <b>{{ first|date:"F Y" }}</b>
+  <a class="btn" href="?m={{ next }}">Next &rarr;</a>
+</div>
+<div class="table-wrap">
+<table class="cal">
+  <tr>{% for d in weekdays %}<th>{{ d }}</th>{% endfor %}</tr>
+  {% for week in grid %}<tr>
+    {% for c in week %}
+      {% if c.off %}<td class="off"></td>
+      {% else %}<td{% if c.today %} class="today"{% endif %}>{{ c.day.day }}
+        {% for r in c.items %}<a class="{{ r.state|lower }}" href="{% url 'subject' r.subject_id %}" title="{{ r.subject.name }}">{{ r.title }}</a>{% endfor %}
+      </td>{% endif %}
+    {% endfor %}
+  </tr>{% endfor %}
+</table>
+</div>
+<div class="legend"><span style="color:var(--green)">Done</span><span style="color:var(--orange)">Pending</span><span style="color:var(--red)">Missing</span></div>
+{% endblock %}

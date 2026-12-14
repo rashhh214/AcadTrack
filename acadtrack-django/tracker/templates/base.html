@@ -1,0 +1,40 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AcadTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'tracker/style.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<header><div class="bar"><a class="brand" href="{% url 'dashboard' %}">AcadTrack</a><nav>
+  {% with n=request.resolver_match.url_name %}
+  <a href="{% url 'dashboard' %}"{% if n == 'dashboard' or n == 'subject' %} class="on"{% endif %}>Home</a>
+  <a href="{% url 'focus' %}"{% if n == 'focus' %} class="on"{% endif %}>Focus</a>
+  <a href="{% url 'all' %}"{% if n == 'all' %} class="on"{% endif %}>All</a>
+  <a href="{% url 'calendar' %}"{% if n == 'calendar' %} class="on"{% endif %}>Calendar</a>
+  <a href="{% url 'summary' %}"{% if n == 'summary' %} class="on"{% endif %}>Summary</a>
+  {% endwith %}
+  <a class="out" href="{% url 'logout' %}">Log out</a>
+</nav></div></header>
+{% endif %}
+<main>
+{% for m in messages %}<div class="flash{% if m.tags == 'error' %} bad{% endif %}" role="status">{{ m }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<script>
+document.addEventListener('submit', function (e) {
+  if (e.defaultPrevented) return;
+  var b = e.target.querySelector('button:not([type=button])');
+  if (b) b.classList.add('loading');
+});
+window.addEventListener('pageshow', function () {
+  document.querySelectorAll('button.loading').forEach(function (b) { b.classList.remove('loading'); });
+});
+</script>
+</body>
+</html>
