@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>All requirements</h1><p class="muted">Every subject, sorted by due date.</p>
+<form method="get" class="row filters">
+  <input type="text" name="q" placeholder="Search title or notes" value="{{ q }}">
+  <select name="subject"><option value="">All subjects</option>
+    {% for s in subjects %}<option value="{{ s.id }}"{% if sid == s.id|stringformat:"d" %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+  <select name="status"><option value="">All statuses</option>
+    {% for o in statuses %}<option{% if st == o %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+  <button>Filter</button><a class="btn" href="{% url 'all' %}">Clear</a>
+</form>
+<p class="muted">{{ rows|length }} shown</p>
+{% include '_table.html' with rows=rows show_subject=True %}
+{% endblock %}

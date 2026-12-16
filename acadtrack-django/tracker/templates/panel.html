@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Admin</h1>
+<p class="muted">Everything in AcadTrack. <a href="{% url 'panel_reqs' %}">View all requirements</a></p>
+<div class="cards">
+  <div class="card">Users<b>{{ n_users }}</b></div>
+  <div class="card">Subjects<b>{{ n_subjects }}</b></div>
+  <div class="card">Requirements<b>{{ n_reqs }}</b></div>
+  <div class="card{% if n_missing %} bad{% else %} ok{% endif %}">Missing<b>{{ n_missing }}</b></div>
+</div>
+<h2>Users</h2>
+<form method="get" class="row filters">
+  <input type="text" name="q" placeholder="Search name or email" value="{{ q }}">
+  <button>Search</button><a class="btn" href="{% url 'panel' %}">Clear</a>
+</form>
+<div class="table-wrap">
+<table>
+  <tr><th>Name</th><th>Email</th><th>Role</th><th>Account</th><th>Subjects</th><th>Requirements</th><th></th></tr>
+  {% for u in rows %}
+  <tr>
+    <td>{{ u.first_name|default:"(no name)" }}</td>
+    <td>{{ u.username }}</td>
+    <td>{% if u.is_staff %}Admin{% else %}Student{% endif %}</td>
+    <td>{% if u.is_active %}<span class="tag done">Active</span>{% elif u.last_login %}<span class="tag missing">Blocked</span>{% else %}<span class="tag pending">Unverified</span>{% endif %}</td>
+    <td>{{ u.subjects }}</td>
+    <td>{{ u.reqs }}</td>
+    <td class="acts"><a class="btn" href="{% url 'panel_user' u.pk %}">Manage</a></td>
+  </tr>
+  {% empty %}<tr><td colspan="7">No users found.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{% url 'panel' %}">&larr; Back to admin</a>
+<h1>All requirements</h1>
+<p class="muted">From every user, sorted by due date.</p>
+<form method="get" class="row filters">
+  <input type="text" name="q" placeholder="Search title, subject or email" value="{{ q }}">
+  <select name="status"><option value="">All statuses</option>
+    {% for o in statuses %}<option{% if st == o %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+  <button>Filter</button><a class="btn" href="{% url 'panel_reqs' %}">Clear</a>
+</form>
+{% if rows %}
+<div class="table-wrap">
+<table>
+  <tr><th>Requirement</th><th>Student</th><th>Subject</th><th>Due</th><th>Status</th><th></th></tr>
+  {% for r in rows %}
+  <tr class="{{ r.row_class }}">
+    <td>{{ r.title }}</td>
+    <td>{{ r.subject.user.username }}</td>
+    <td>{{ r.subject.name }}</td>
+    <td>{{ r.due_date|date:"M j" }}</td>
+    <td><span class="tag {{ r.state|lower }}">{{ r.state }}</span></td>
+    <td class="acts"><a class="btn" href="{% url 'panel_subject' r.subject_id %}?edit={{ r.id }}#form">Manage</a></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<div class="empty">Nothing found.</div>{% endif %}
+{% endblock %}
